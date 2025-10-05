@@ -14,7 +14,7 @@ A real-time voice conversational AI agent built with LiveKit, FastAPI, and React
 1. **Backend Setup**
 ```bash
 cd backend
-python -m venv .venv
+python -m venv .venv # Only the first time
 
 # Windows:
 .venv\Scripts\activate
@@ -50,7 +50,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 4. **Start Frontend**
 ```bash
 cd frontend
-npm install
+npm install # Only the first time
 npm run dev
 ```
 
