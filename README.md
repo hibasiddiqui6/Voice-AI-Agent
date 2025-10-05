@@ -1,158 +1,173 @@
-# Voice AI Conversational Agent
+# BrainCX Voice AI Agent
 
-A real-time voice conversational AI agent built with LiveKit, FastAPI, and React. Features natural turn-taking, multiple AI providers, and seamless voice-to-voice interaction.
+A real-time voice conversational AI agent built with LiveKit, FastAPI, and React. Features intelligent turn-taking, multiple AI provider fallbacks, and seamless voice-to-voice interaction.
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Node.js 18+
 - Python 3.11+
-- LiveKit Cloud account (or local LiveKit server)
+- LiveKit Cloud account
 
-### 1. Backend Setup
+### Setup
+
+1. **Backend Setup**
 ```bash
 cd backend
-# Create virtual environment (first time only)
 python -m venv .venv
-# Activate virtual environment
+
 # Windows:
-.venv\Scripts\activate.bat
+.venv\Scripts\activate
 # Linux/Mac:
 source .venv/bin/activate
-# Install dependencies
+
 pip install -r requirements.txt
-# Create .env file with your API keys (see Configuration section),
-# Start the server
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 2. Frontend Setup
-```bash
-cd frontend
-# Install dependencies (first time only)
-npm install
-# Start development server
-npm run dev
-```
-Open http://localhost:5173 in your browser.
-
-## ⚙️ Configuration
-
-Create `backend/.env` file with your API keys:
-
+2. **Create Environment File**
+Create `backend/.env`:
 ```env
-# LiveKit (Required)
+# Required
 LIVEKIT_URL=wss://your-project.livekit.cloud
 LIVEKIT_API_KEY=your_livekit_api_key
 LIVEKIT_API_SECRET=your_livekit_api_secret
-
-# Speech-to-Text (Required)
 DEEPGRAM_API_KEY=your_deepgram_api_key
 
-# AI Language Model (Required - choose one or more)
+# Recommended
 GROQ_API_KEY=your_groq_api_key
-HUGGINGFACE_API_TOKEN=your_huggingface_token
-
-# Text-to-Speech (improves voice quality)
 ELEVENLABS_API_KEY=your_elevenlabs_api_key
-ELEVENLABS_VOICE_ID=Rachel  # Optional: Rachel, Adam, Antoni, Arnold, Domi, Elli
+ELEVENLABS_VOICE_ID=EXAVITQu4vr4xnSDxMaL
 
-# System Prompt
-SYSTEM_PROMPT="You are a helpful AI assistant. You can help with any topic - cooking, programming, travel, fitness, general questions, advice, or just have a friendly conversation. Be conversational and helpful."
+SYSTEM_PROMPT="You are a helpful AI assistant. Be conversational and helpful."
 ```
 
-## 🤖 AI Providers
+3. **Start Backend**
+```bash
+cd backend
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-### Primary LLM: Groq API
-- **Model**: `llama-3.1-8b-instant`
-- **Features**: Fast, free, reliable
-- **Fallback**: Hugging Face → SmartAI
+4. **Start Frontend**
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-### Speech-to-Text: Deepgram
-- **Model**: `nova-2`
-- **Features**: High accuracy, real-time processing
+Open http://localhost:5173 and click "Start" to begin!
 
-### Text-to-Speech: ElevenLabs + gTTS
-- **Primary**: ElevenLabs (high quality, natural voices)
-- **Fallback**: gTTS (free, reliable backup)
+## ⚙️ Configuration
 
-## 🎯 How It Works
+### Required API Keys
+- **LiveKit**: [LiveKit Cloud](https://cloud.livekit.io/) - Free real-time audio infrastructure
+- **Deepgram**: [Deepgram Console](https://console.deepgram.com/) - Speech-to-Text (free tier available)
+- **Groq API**: [Groq Console](https://console.groq.com/) - Fast LLM (free tier available)
 
-1. **Frontend** captures microphone audio and sends to backend
-2. **Backend** processes audio through STT → LLM → TTS pipeline
-3. **LiveKit** handles real-time audio streaming and session management
-4. **VAD (Voice Activity Detection)** detects user speech and pauses
-5. **Turn-taking logic** prevents overlapping speech and enables natural conversation flow
+### Optional API Keys
+- **ElevenLabs**: [ElevenLabs](https://elevenlabs.io/) - Premium Text-to-Speech (free tier available)
+- **Hugging Face**: [Hugging Face](https://huggingface.co/settings/tokens) - Backup LLM
 
-## 🎤 Features
+## 🤖 Features
 
 - ✅ **Real-time voice conversation** - Natural back-and-forth dialogue
-- ✅ **Voice Activity Detection** - Automatic speech detection and turn-taking
-- ✅ **Multiple AI providers** - Groq, Hugging Face, and SmartAI fallbacks
-- ✅ **Conversation context** - AI remembers previous exchanges
-- ✅ **Continue requests** - Say "continue" to extend previous responses
-- ✅ **Auto-continue** - Conversation flows naturally until manually stopped
+- ✅ **Smart Voice Activity Detection** - Automatic speech detection and turn-taking
+- ✅ **Multiple AI providers** - Groq → Hugging Face → FallbackAI fallbacks
+- ✅ **Auto-continue conversations** - Natural flow until manually stopped
 - ✅ **Live transcript** - See conversation history in real-time
-- ✅ **Error handling** - Graceful fallbacks when services are unavailable
+- ✅ **High-quality TTS** - ElevenLabs premium voices with gTTS fallback
 
 ## 🔧 Technical Stack
 
 ### Backend
-- **FastAPI** - REST API and WebSocket endpoints
-- **LiveKit Server SDK** - Real-time audio sessions
-- **Deepgram** - Speech-to-Text
+- **FastAPI 0.112.2** - REST API endpoints
+- **LiveKit >=0.12.0** - Real-time audio and WebRTC
+- **Deepgram SDK 3.x** - Speech-to-Text (nova-2 model)
 - **Groq API** - Primary LLM (llama-3.1-8b-instant)
-- **Hugging Face** - Fallback LLM
-- **SmartAI** - Template-based fallback system
-- **gTTS** - Text-to-Speech
+- **FallbackAI** - Intelligent template-based fallback
 
 ### Frontend
-- **React** - User interface
-- **LiveKit Web SDK** - Real-time audio streaming
-- **TypeScript** - Type-safe development
-- **Web Audio API** - Audio processing and VAD
+- **React 18.3.1** - User interface
+- **LiveKit Client 2.2.4** - Real-time audio streaming
+- **TypeScript 5.5.4** - Type-safe development
+- **Vite 5.4.2** - Build tool and dev server
 
 ## 🎮 Usage
 
-1. **Start the conversation** - Click "Start" to begin recording
-2. **Speak naturally** - The system will detect when you finish speaking
-3. **Listen to AI response** - AI will respond with voice and text
+1. **Start** - Click "Start" to begin recording
+2. **Speak naturally** - System detects when you finish speaking
+3. **Listen to AI response** - AI responds with voice and text
 4. **Continue conversation** - Say "continue" to extend responses
-5. **Stop when done** - Click "Stop" to end the session
+5. **Stop when done** - Click "Stop" to end session
 
-## 📝 System Prompt
+## 🔧 Troubleshooting
 
-The AI's behavior is controlled by the `SYSTEM_PROMPT` in your `.env` file. This is set once at session start and remains consistent throughout the conversation. The default is a general-purpose assistant that can help with any topic.
+### Common Issues
 
-## 🛠️ Development
+**Microphone Permission Denied**
+- Allow microphone access in browser
+- Check if another app is using the microphone
 
-### Project Structure
+**Connection Issues**
+- Verify `.env` file has correct LiveKit credentials
+- Ensure backend is running on port 8000
+- Check frontend is running on port 5173
+
+**Speech Not Detected**
+- Speak clearly at normal volume
+- Reduce background noise
+- Check microphone levels
+
+**AI Not Responding**
+- Verify Groq API key is valid
+- Check backend logs for errors
+- FallbackAI should activate if Groq fails
+
+### Debug Mode
+```bash
+cd backend
+uvicorn app.main:app --reload --log-level debug
 ```
-backend/
-├── app/
-│   ├── __init__.py          # Package initialization
-│   ├── main.py              # FastAPI application
-│   ├── config.py            # Configuration management
-│   ├── agent.py             # Voice AI agent logic
-│   ├── llm.py               # Language model integration
-│   ├── smart_ai.py          # Fallback AI system
-│   └── livekit_utils.py     # LiveKit utilities
-└── requirements.txt         # Python dependencies
 
-frontend/
-├── src/
-│   ├── App.tsx              # Main React component
-│   ├── audioProcessor.ts    # Audio processing and VAD
-│   └── main.tsx             # React entry point
-└── package.json             # Node.js dependencies
+## 🛠️ Project Structure
+```
+BrainCX Voice AI Agent/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI application
+│   │   ├── agent.py             # Voice AI agent logic
+│   │   ├── llm.py               # LLM integration
+│   │   ├── fallback_ai.py       # Fallback AI system
+│   │   └── config.py            # Configuration
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx              # Main React component
+│   │   └── audioProcessor.ts    # Audio processing & VAD
+│   └── package.json
+└── README.md
 ```
 
-### Key Features Implemented
-- ✅ Voice Activity Detection with configurable thresholds
-- ✅ Turn-taking logic to prevent speech overlap
-- ✅ Multiple AI provider fallbacks for reliability
-- ✅ Conversation context preservation
-- ✅ Real-time audio streaming via LiveKit
-- ✅ Error handling and graceful degradation
+## 🚀 Production Deployment
 
+### Environment Variables
+```bash
+export LIVEKIT_URL=wss://your-production.livekit.cloud
+export GROQ_API_KEY=your_production_groq_key
+export DEEPGRAM_API_KEY=your_production_deepgram_key
+```
 
+### Docker (Optional)
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install -r requirements.txt
+COPY backend/ .
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+### Security
+- Use environment variables for API keys
+- Implement rate limiting for production
+- Use HTTPS/WSS for secure connections
+- Monitor API usage and costs
