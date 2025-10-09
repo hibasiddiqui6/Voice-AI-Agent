@@ -1,5 +1,5 @@
 """
-AI Language Model using Groq API (free, fast, reliable) with smart fallback
+AI Language Model using Groq API (free, fast, reliable)
 Handles ANY conversation topic - not just travel
 """
 import logging
@@ -9,7 +9,7 @@ from typing import Optional, List, Dict
 logger = logging.getLogger(__name__)
 
 class LLM:
-    """AI Language Model using Groq API with FallbackAI"""
+    """AI Language Model using Groq API"""
     
     def __init__(self):
         from .config import get_settings
@@ -27,18 +27,18 @@ class LLM:
         
         # Log setup
         if settings.groq_api_key:
-            logger.info("Using Groq API as primary LLM")
+            logger.info("Using Groq API as LLM")
         else:
-            logger.warning("No Groq API key - using FallbackAI only")
+            logger.warning("No Groq API key")
         
     async def generate_response(self, user_input: str, conversation_history: List[Dict] = None) -> str:
-        """Generate AI response using Groq API or FallbackAI"""
+        """Generate AI response using Groq API"""
         
         # Check if this is a continue request
         user_lower = user_input.lower()
         is_continue_request = any(word in user_lower for word in ["continue", "go on", "more", "tell me more", "please continue"])
         
-        # Try Groq API first (fast, reliable, free)
+        # Try Groq API (fast, reliable, free)
         if self.settings.groq_api_key:
             try:
                 response = await self._call_groq_api(user_input, conversation_history, is_continue_request)
@@ -47,9 +47,8 @@ class LLM:
             except Exception as e:
                 logger.warning(f"Groq API failed: {e}")
         
-        # Using FallbackAI
-        logger.info("Using FallbackAI - providing intelligent responses")
-        return await self.fallback_ai(user_input, conversation_history)
+        logger.error("Groq API failed")
+        return "I'm sorry, I'm having trouble responding right now. Please try again."
     
     async def _call_groq_api(self, user_input: str, conversation_history: List[Dict] = None, is_continue_request: bool = False) -> Optional[str]:
         """Call Groq API (free, fast, reliable)"""
@@ -89,7 +88,7 @@ class LLM:
             payload = {
                 "model": "llama-3.1-8b-instant",  # Available free model on Groq
                 "messages": messages,
-                "max_tokens": 120,  # Enough tokens for complete responses but encourages conciseness
+                "max_tokens": 120,  
                 "temperature": 0.7
             }
             
@@ -115,15 +114,3 @@ class LLM:
             logger.warning(f"Groq API error: {e}")
             
         return None
-    
-    async def fallback_ai(self, user_input: str, conversation_history: List[Dict] = None) -> str:
-        """FallbackAI - provides intelligent responses when external APIs fail"""
-        from .fallback_ai import FallbackAI
-        fallback_ai = FallbackAI()
-        return await fallback_ai.generate_response(user_input, conversation_history)
-
-def get_simple_response(user_input: str, conversation_history: List[Dict] = None) -> str:
-    """Legacy function - now just calls the new LLM"""
-    llm = LLM()
-    import asyncio
-    return asyncio.run(llm.generate_response(user_input, conversation_history))

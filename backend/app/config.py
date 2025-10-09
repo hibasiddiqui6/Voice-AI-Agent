@@ -9,15 +9,13 @@ class Settings(BaseSettings):
     livekit_api_secret: str = Field("secret", env="LIVEKIT_API_SECRET")
 
     # API Keys 
-    deepgram_api_key: str | None = Field(None, env="DEEPGRAM_API_KEY")
-    huggingface_api_token: str | None = Field(None, env="HUGGINGFACE_API_TOKEN")
     groq_api_key: str | None = Field(None, env="GROQ_API_KEY")
     elevenlabs_api_key: str | None = Field(None, env="ELEVENLABS_API_KEY")
-    elevenlabs_voice_id: str = Field("EXAVITQu4vr4xnSDxMaL", env="ELEVENLABS_VOICE_ID")  # Sarah voice
+    elevenlabs_voice_id: str = Field("XrExE9yKIg1WjnnlVkGX", env="ELEVENLABS_VOICE_ID") 
 
     # System prompt (one-time at session start)
     system_prompt: str = Field(
-        "You are a helpful AI assistant. You can help with any topic - cooking, programming, travel, general questions, advice, or just have a friendly conversation. Be conversational and helpful.", env="SYSTEM_PROMPT"
+        "You are a helpful AI assistant. You can help with any topic - cooking, programming, travel, fitness, general questions, advice, or just have a friendly conversation. Be conversational and helpful.", env="SYSTEM_PROMPT"
     )
 
     class Config:

@@ -7,13 +7,19 @@ python-dotenv==1.0.1
 # LiveKit (Real-time Voice)
 livekit>=0.12.0
 livekit.api==1.0.6
+livekit-agents>=0.8.0
+livekit-agents[silero]~=1.2
 pydantic-settings>=2.0.0
 
-# AI APIs
-deepgram-sdk>=3.0.0,<4.0.0
+# AI APIs - Local Whisper STT
+openai-whisper  # Local Whisper STT 
+torch  # Required for local Whisper
 
 # LLM Alternative
-requests==2.31.0
+requests
+google-auth
+google-auth-oauthlib
+google-auth-httplib2==2.31.0
 
 # Networking & Utils - Fixed versions for compatibility
 aiohttp>=3.9.0,<4.0.0
@@ -25,4 +31,8 @@ pydub==0.25.1
 
 # Text-to-Speech (TTS)
 gTTS==2.5.1        
-elevenlabs>=1.6.0 
+elevenlabs>=1.6.0
+
+# Audio Processing for LiveKit
+pydub==0.25.1
+ffmpeg-python==0.2.0

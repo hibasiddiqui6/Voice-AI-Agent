@@ -1,19 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import axios from 'axios'
 import { Room } from 'livekit-client'
-import AudioProcessor from './audioProcessor'
+import VoiceManager from './voiceManager'
 
 type Turn = { speaker: 'user' | 'ai', text: string }
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
 
-function useLiveKitVoice(url: string | null, token: string | null, transcript: Turn[], setTranscript: React.Dispatch<React.SetStateAction<Turn[]>>) {
+function useLiveKitVoice(url: string | null, token: string | null, transcript: Turn[], setTranscript: React.Dispatch<React.SetStateAction<Turn[]>>, onConversationEnd?: () => void) {
   const [room, setRoom] = useState<Room | null>(null)
   const [connected, setConnected] = useState(false)
   const [isListening, setIsListening] = useState(false)
   const [isThinking, setIsThinking] = useState(false)
   const [isAIResponding, setIsAIResponding] = useState(false)
-  const audioProcessorRef = useRef<AudioProcessor | null>(null)
+  const voiceManagerRef = useRef<VoiceManager | null>(null)
 
   useEffect(() => {
     if (!url || !token) return
@@ -30,8 +30,8 @@ function useLiveKitVoice(url: string | null, token: string | null, transcript: T
         setConnected(true)
 
         // Initialize audio processor
-        const audioProcessor = new AudioProcessor()
-        await audioProcessor.initialize(
+        const voiceManager = new VoiceManager()
+        await voiceManager.initialize(
           room,
           (speaker: 'user' | 'ai', text: string) => {
             setTranscript((t) => [...t, { speaker, text }])
@@ -39,23 +39,31 @@ function useLiveKitVoice(url: string | null, token: string | null, transcript: T
           (audioBlob: Blob) => {
             console.log('Audio response received:', audioBlob.size, 'bytes')
           },
-          (isRecording: boolean) => {
-            setIsListening(isRecording)
+          (isListening: boolean) => {
+            setIsListening(isListening)
           },
           (isThinking: boolean) => {
             setIsThinking(isThinking)
           },
           (isAIResponding: boolean) => {
             setIsAIResponding(isAIResponding)
+          },
+          undefined, // onAutoConversationStateChange
+          () => {
+            // onConversationEnd - show start button when conversation ends
+            console.log('Conversation ended, resetting UI state')
+            if (onConversationEnd) {
+              onConversationEnd()
+            }
           }
         )
-        audioProcessorRef.current = audioProcessor
+        voiceManagerRef.current = voiceManager
 
         // Auto-start the conversation after everything is set up
         setTimeout(() => {
-          if (audioProcessorRef.current && room.state === 'connected') {
+          if (voiceManagerRef.current && room.state === 'connected') {
             console.log('Auto-starting conversation...')
-            audioProcessorRef.current.startRecording()
+            voiceManagerRef.current.startRecording()
           }
         }, 1500) // Slightly longer delay to ensure everything is ready
 
@@ -66,9 +74,9 @@ function useLiveKitVoice(url: string | null, token: string | null, transcript: T
           
           // Backup auto-start in case room connects after our timeout
           setTimeout(() => {
-            if (audioProcessorRef.current && !audioProcessorRef.current.getIsRecording()) {
+            if (voiceManagerRef.current && !voiceManagerRef.current.getIsListening()) {
               console.log('Backup auto-starting conversation...')
-              audioProcessorRef.current.startRecording()
+              voiceManagerRef.current.startRecording()
             }
           }, 500)
         })
@@ -85,8 +93,8 @@ function useLiveKitVoice(url: string | null, token: string | null, transcript: T
 
     return () => {
       stopped = true
-      if (audioProcessorRef.current) {
-        audioProcessorRef.current.destroy()
+      if (voiceManagerRef.current) {
+        voiceManagerRef.current.destroy()
       }
       room.disconnect()
       setConnected(false)
@@ -95,21 +103,21 @@ function useLiveKitVoice(url: string | null, token: string | null, transcript: T
   }, [url, token])
 
   const startListening = useCallback(() => {
-    if (audioProcessorRef.current && !isListening) {
+    if (voiceManagerRef.current && !isListening) {
       console.log('Start button clicked - beginning new recording session');
-      audioProcessorRef.current.startRecording()
+      voiceManagerRef.current.startRecording()
       // isListening will be set by the callback
     }
   }, [isListening])
 
   const stopListening = useCallback(() => {
-    if (audioProcessorRef.current && isListening) {
-      audioProcessorRef.current.stopRecording()
+    if (voiceManagerRef.current && isListening) {
+      voiceManagerRef.current.stopRecording()
       // isListening will be set by the callback
     }
   }, [isListening])
 
-  return { room, connected, isListening, isThinking, isAIResponding, startListening, stopListening, audioProcessorRef }
+  return { room, connected, isListening, isThinking, isAIResponding, startListening, stopListening, voiceManagerRef }
 }
 
 export default function App() {
@@ -121,7 +129,12 @@ export default function App() {
   const [turns, setTurns] = useState<Turn[]>([])
   const conversationRef = useRef<HTMLDivElement>(null)
 
-  const { connected, isListening, isThinking, isAIResponding, startListening, stopListening, audioProcessorRef } = useLiveKitVoice(serverUrl, token, turns, setTurns)
+  const { connected, isListening, isThinking, isAIResponding, startListening, stopListening, voiceManagerRef } = useLiveKitVoice(serverUrl, token, turns, setTurns, () => {
+    // Handle conversation end - show start button
+    setRunning(false)
+    setToken(null)
+    setServerUrl(null)
+  })
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -143,13 +156,13 @@ export default function App() {
 
   const stop = useCallback(() => {
     // Stop the conversation if it's running
-    if (audioProcessorRef.current) {
-      audioProcessorRef.current.stopRecording()
+    if (voiceManagerRef.current) {
+      voiceManagerRef.current.stopRecording()
     }
     setRunning(false)
     setToken(null)
     setServerUrl(null)
-  }, [audioProcessorRef])
+  }, [voiceManagerRef])
 
 
   return (
@@ -179,7 +192,7 @@ export default function App() {
           zIndex: 10
         }}>
           {/* Connection Status */}
-          {!(connected && !isListening && !isThinking && !isAIResponding && !(audioProcessorRef.current?.getAutoContinueEnabled() ?? true)) && (
+          {!(connected && !isListening && !isThinking && !isAIResponding && !(voiceManagerRef.current?.getAutoContinueEnabled() ?? true)) && (
             <div style={{ 
               padding: '8px 16px',
               background: 'rgba(255, 255, 255, 0.95)',
@@ -439,5 +452,3 @@ export default function App() {
     </div>
   )
 }
-
-

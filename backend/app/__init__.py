@@ -6,17 +6,22 @@ using LiveKit for real-time audio streaming and AI services for STT/LLM/TTS.
 """
 
 __version__ = "1.0.0"
-__author__ = "Voice AI Team"
+__author__ = "Hiba"
 
 # Main components
-from .agent import VoiceAIAgent
-from .config import get_settings
+from .conversation_pipeline import ConversationPipeline
+from .realtime_processor import RealtimeProcessor
+from .stt import STT
 from .llm import LLM
-from .fallback_ai import FallbackAI
+from .config import get_settings, Settings
+from .token_manager import create_token
 
 __all__ = [
-    "VoiceAIAgent",
-    "get_settings", 
+    "ConversationPipeline",
+    "RealtimeProcessor", 
+    "STT",
     "LLM",
-    "FallbackAI"
+    "get_settings",
+    "Settings",
+    "create_token"
 ]
