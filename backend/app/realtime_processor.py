@@ -323,9 +323,8 @@ class RealtimeProcessor:
             
             # VAD parameters - optimized for faster response
             speech_threshold = 0.01  # Audio level threshold for speech detection
-            silence_duration = 1.0   # Seconds of silence before processing (reduced from 1.5s)
-            min_speech_duration = 0.3  # Minimum speech duration to process (reduced from 0.5s)
-            
+            silence_duration = 1.0   # Seconds of silence before processing 
+            min_speech_duration = 0.3  # Minimum speech duration to process 
             logger.info(f"VAD parameters: threshold={speech_threshold}, silence={silence_duration}s, min_speech={min_speech_duration}s")
             
             # Process audio stream and capture data during speech
